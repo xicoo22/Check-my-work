@@ -1,0 +1,238 @@
+import React, { useState, useRef } from 'react';
+import { Clock, Play, Pause, ArrowLeft, ArrowDownCircle, MoreHorizontal, Search, List, Shuffle, Disc } from 'lucide-react';
+
+import UniTimeline from './UniTimeline';
+import GalleryCarousel from './GalleryCarousel';
+
+const getRandomTrack = (tracks) => {
+    if (!tracks || tracks.length === 0) return null;
+    return tracks[Math.floor(Math.random() * tracks.length)];
+};
+
+const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isShuffle, onToggleShuffle, hideHeader = false }) => {
+  const [headerOpacity, setHeaderOpacity] = useState(0);
+  const scrollContainerRef = useRef(null);
+
+  if (!playlist) return null;
+
+  const tracks = playlist.tracks || playlist.songs || [];
+  const extraContent = playlist.extraContent;
+
+  const handleScroll = (e) => {
+    const scrollTop = e.currentTarget.scrollTop;
+    
+    // Calculate opacity: 0 before 300px, 1 after 360px
+    const startFade = 300;
+    const endFade = 360;
+    
+    let newOpacity = 0;
+    if (scrollTop > startFade) {
+        newOpacity = Math.min(1, (scrollTop - startFade) / (endFade - startFade));
+    }
+    
+    setHeaderOpacity(newOpacity);
+  };
+
+  const handlePlayLogic = () => {
+    const isThisPlaylistContext = currentTrack?.playlistContext?.id === playlist.id;
+    
+    if (isThisPlaylistContext && currentTrack) {
+        onPlayTrack(currentTrack, playlist);
+        return;
+    }
+
+    if (tracks.length > 0) {
+      if (isShuffle) {
+        const track = getRandomTrack(tracks);
+        if (track) onPlayTrack(track, playlist);
+      } else {
+        onPlayTrack(tracks[0], playlist);
+      }
+    }
+  };
+
+  const isCurrentContext = currentTrack?.playlistContext?.id === playlist.id;
+  const isPlayingHere = isCurrentContext && isPlaying;
+
+  const renderAlbumExtras = () => {
+      if (!extraContent) return null;
+      switch(extraContent.type) {
+          case 'timeline': return <UniTimeline data={extraContent} />;
+          case 'gallery': return <GalleryCarousel data={extraContent} />;
+          default: return null;
+      }
+  }
+
+  return (
+    <div className={`flex flex-col bg-[#121212] relative ${hideHeader ? 'min-h-full' : 'h-full overflow-hidden'}`}>
+      
+      {/* --- 1. FIXED TOP HEADER --- */}
+      {!hideHeader && (
+          <div 
+            className={`absolute top-0 left-0 right-0 h-[64px] z-50 flex items-center px-6 gap-4 border-b border-[#ffffff1a] transition-opacity duration-200 ease-out pointer-events-none bg-gradient-to-r ${playlist.coverColor || 'from-[#121212] to-black'}`}
+            style={{ opacity: headerOpacity, pointerEvents: headerOpacity > 0.5 ? 'auto' : 'none' }}
+          >
+             <button 
+                onClick={handlePlayLogic} 
+                className={`w-12 h-12 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 transition shadow-md shrink-0 ${headerOpacity < 0.5 ? 'scale-50' : 'scale-100'}`}
+                style={{ transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
+             >
+                {isPlayingHere ? <Pause size={22} fill="black" className="text-black" /> : <Play size={22} fill="black" className="ml-1 text-black" />}
+             </button>
+             <h1 className="text-xl font-bold text-white truncate opacity-0 animate-fade-in" style={{ opacity: headerOpacity }}>
+                 {playlist.title}
+             </h1>
+          </div>
+      )}
+
+      {/* --- 2. SCROLLABLE AREA --- */}
+      <div 
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className={`flex-1 relative z-10 ${hideHeader ? '' : 'overflow-y-auto no-scrollbar'}`}
+      >
+        
+        {/* BACKGROUND GRADIENT */}
+        {!hideHeader && (
+            <div className={`absolute top-0 left-0 w-full h-[400px] bg-gradient-to-b ${playlist.coverColor || 'from-gray-700'} to-[#121212] opacity-80 pointer-events-none -z-10`}></div>
+        )}
+
+        {/* HERO SECTION */}
+        {!hideHeader && (
+            <div className="flex flex-col md:flex-row items-end gap-6 p-6 pt-20 md:p-8 relative">
+                <button onClick={onBack} className="absolute top-4 left-4 bg-black/40 p-2 rounded-full text-white hover:bg-black/60 md:hidden z-50">
+                    <ArrowLeft size={20} />
+                </button>
+
+                {/* --- IMAGE / ICON LOGIC --- */}
+                <div className="w-[180px] h-[180px] md:w-[232px] md:h-[232px] shadow-[0_4px_60px_rgba(0,0,0,0.5)] rounded-sm bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center shrink-0 overflow-hidden">
+                    {playlist.imageUrl ? (
+                        <img 
+                            src={playlist.imageUrl} 
+                            alt={playlist.title} 
+                            className="w-full h-full object-cover shadow-sm" 
+                        />
+                    ) : (
+                        playlist.icon && <playlist.icon size={80} className="text-white opacity-80 shadow-sm" />
+                    )}
+                </div>
+
+                <div className="flex flex-col gap-2 w-full text-white">
+                    <span className="text-xs font-bold uppercase tracking-normal">Public Playlist</span>
+                    <h1 className="text-4xl md:text-8xl font-black tracking-tighter mb-2 md:mb-4 mt-2 leading-none">{playlist.title || playlist.name}</h1>
+                    <p className="text-[#ffffffb3] font-medium text-sm mb-2 line-clamp-2">{playlist.description}</p>
+                    <div className="flex items-center gap-1 text-sm font-medium">
+                        <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-black font-bold mr-1">F</div>
+                        <span className="font-bold hover:underline cursor-pointer">Made for FAndrade</span>
+                        <span className="text-[#ffffffb3]">•</span>
+                        <span className="text-[#ffffffb3]">{tracks.length} projects, 2021-2024</span>
+                    </div>
+                </div>
+            </div>
+        )}
+
+        {/* ACTION BAR */}
+        <div className={`px-6 md:px-8 py-4 flex items-center justify-between relative z-30 ${hideHeader ? 'bg-[#121212]' : ''}`}>
+            <div className="flex items-center gap-6">
+                <button 
+                    onClick={handlePlayLogic}
+                    className="w-14 h-14 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 hover:bg-[#1fdf64] transition shadow-md translate-y-0"
+                >
+                    {isPlayingHere ? (
+                        <Pause size={24} fill="black" className="text-black" />
+                    ) : (
+                        <Play size={24} fill="black" className="ml-1 text-black" />
+                    )}
+                </button>
+                <div className="flex items-center gap-5 text-[#b3b3b3]">
+                    <Shuffle 
+                        size={24} 
+                        onClick={onToggleShuffle}
+                        className={`cursor-pointer transition hover:text-white ${isShuffle ? 'text-green-500 hover:text-green-400' : 'text-[#b3b3b3]'}`} 
+                    />
+                    <ArrowDownCircle size={24} className="hover:text-white cursor-pointer transition" />
+                    <MoreHorizontal size={32} className="hover:text-white cursor-pointer transition" />
+                </div>
+            </div>
+            <div className="hidden md:flex items-center gap-4 text-[#b3b3b3]">
+                <Search size={18} className="hover:text-white cursor-pointer transition" />
+                <div className="flex items-center gap-1 hover:text-white cursor-pointer transition text-sm font-medium">
+                    <span>Custom order</span><List size={16} />
+                </div>
+            </div>
+        </div>
+
+        {/* MAIN CONTENT CONTAINER */}
+        <div className="px-4 md:px-8 pb-12 bg-[#121212]">
+            
+            {/* === TRACKLIST WRAPPER === */}
+            <div className="relative mb-8">
+                <div className={`grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_4fr_3fr_minmax(60px,auto)] gap-4 text-[#b3b3b3] text-sm border-b border-[#ffffff1a] py-2 mb-4 px-4 sticky ${hideHeader ? 'top-[88px]' : 'top-[64px]'} bg-[#121212] z-40 group shadow-sm`}>
+                    <span className="text-center text-base">#</span>
+                    <span className="text-xs font-medium uppercase tracking-wider flex items-center">Title</span>
+                    <span className="text-xs font-medium uppercase tracking-wider flex items-center">Album</span>
+                    <span className="text-xs font-medium uppercase tracking-wider flex items-center"><Clock size={16} /></span>
+                </div>
+
+                <div className="flex flex-col">
+                    {tracks.map((track, index) => {
+                        const isCurrent = currentTrack?.id === track.id;
+                        const isRowPlaying = isCurrent && isPlaying;
+
+                        return (
+                            <div 
+                                key={track.id} 
+                                onClick={() => onPlayTrack(track, playlist)} 
+                                className={`group grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_4fr_3fr_minmax(60px,auto)] gap-4 items-center py-2 px-4 rounded-md hover:bg-[#ffffff1a] transition cursor-pointer`}
+                            >
+                                <div className="flex items-center justify-center w-full relative h-4 text-[#b3b3b3] font-medium text-base rounded-sm">
+                                    <span className={`group-hover:opacity-0 ${isCurrent ? 'text-[#1ed760]' : ''}`}>
+                                        {isRowPlaying ? <img src="https://open.spotifycdn.com/cdn/images/equaliser-animated-green.f93a2ef4.gif" alt="playing" className="h-3.5" /> : index + 1}
+                                    </span>
+                                    
+                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                        {isRowPlaying ? (
+                                            <Pause size={14} fill="white" className="text-white" />
+                                        ) : (
+                                            <Play size={14} fill="white" className="text-white" />
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3 min-w-0 ">
+                                    <div className="w-10 h-10 bg-[#282828] flex items-center justify-center rounded-[4px] shrink-0 text-[#b3b3b3]">
+                                    {track.image ? <img src={track.image} alt="" className="w-full h-full object-cover rounded-[4px]" /> : <Disc size={20} />}
+                                    </div>
+                                    <div className="flex flex-col justify-center truncate pr-4">
+                                        <span className={`text-base font-medium truncate mb-0.5 ${isCurrent ? 'text-[#1ed760]' : 'text-white'}`}>{track.title}</span>
+                                        <span className="text-sm text-[#b3b3b3] group-hover:text-white transition truncate">{track.artist}</span>
+                                    </div>
+                                </div>
+                                <div className="hidden md:block text-sm text-[#b3b3b3] group-hover:text-white transition truncate pr-4 font-medium">{track.description}</div>
+                                <div className="flex justify-end text-sm text-[#b3b3b3] font-medium tabular-nums pr-8">{track.duration || track.time}</div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div> 
+            
+            {/* === CUSTOM EXTRAS (Centered & Constrained) === */}
+            {/* This div applies the full-width border first */}
+            <div className="border-t border-[#ffffff1a] pt-8 mt-8">
+                {/* This inner div constrains the content to the middle */}
+                <div className="max-w-5xl mx-auto w-full">
+                    {renderAlbumExtras()}
+                </div>
+            </div>
+            
+            {/* FOOTER */}
+            <div className="mt-16 mb-24 pt-8 border-t border-[#ffffff1a] flex flex-col gap-2 opacity-80 hover:opacity-100 transition">
+                <h3 className="text-white font-bold text-lg">You reached the end of the record.</h3>
+                <p className="text-[#b3b3b3] text-sm max-w-lg">Every line of code represents a lesson learned. Thanks for scrolling.</p>
+                <div className="flex items-center gap-4 mt-6"><div className="text-[11px] text-[#b3b3b3] font-medium uppercase tracking-widest">© 2026 Francisco Andrade</div></div>
+            </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+export default AlbumView;
