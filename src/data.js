@@ -169,7 +169,7 @@ export const playlists = [
         tags: ["Web Dev", "Team Management", "Rebranding"],
         // -------------------------------
 
-        coverColor: "from-red-900 to-orange-900",
+        coverColor: "from-emerald-900 to-green-900",
         imageUrl: "https://i.scdn.co/image/ab67616d0000b273ca147e0b4e7823a9d2416562",
         icon: Users,
         type: "Album",
@@ -251,7 +251,7 @@ export const playlists = [
     },
     {
         id: 'outer',
-        title: "Outercamp & Freelance",
+        title: "Hands On",
         description: "Commercial Video & Editing.",
 
         // --- NOVOS CAMPOS ADICIONADOS ---
@@ -260,7 +260,8 @@ export const playlists = [
         tags: ["Premiere Pro", "After Effects", "Color Grading"],
         // -------------------------------
 
-        coverColor: "from-emerald-900 to-green-900",
+        coverColor: "from-red-900 to-orange-900",
+
         imageUrl: "https://upload.wikimedia.org/wikipedia/en/5/54/Nirvana_mtv_unplugged_in_new_york.png",
         icon: Video,
         type: "Album",

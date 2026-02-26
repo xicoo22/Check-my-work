@@ -1,17 +1,31 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Clock, Play, Pause, ArrowLeft, ArrowDownCircle, MoreHorizontal, Search, List, Shuffle, Disc } from 'lucide-react';
 
 import UniTimeline from './UniTimeline';
 import GalleryCarousel from './GalleryCarousel';
+
+import { playlists } from '../data';
 
 const getRandomTrack = (tracks) => {
     if (!tracks || tracks.length === 0) return null;
     return tracks[Math.floor(Math.random() * tracks.length)];
 };
 
-const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isShuffle, onToggleShuffle, hideHeader = false }) => {
-  const [headerOpacity, setHeaderOpacity] = useState(0);
+const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isShuffle, onToggleShuffle, hideHeader = false, onPlaylistSelect }) => {
+  const [isExiting, setIsExiting] = useState(false);
   const scrollContainerRef = useRef(null);
+  const headerRef = useRef(null);
+  const headerOpacityRef = useRef(0);
+
+  // Reset header and scroll when switching playlists (e.g. from sidebar)
+  useEffect(() => {
+    headerOpacityRef.current = 0;
+    if (headerRef.current) {
+      headerRef.current.style.opacity = '0';
+      headerRef.current.style.pointerEvents = 'none';
+    }
+    if (scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
+  }, [playlist?.id]);
 
   if (!playlist) return null;
 
@@ -30,7 +44,11 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
         newOpacity = Math.min(1, (scrollTop - startFade) / (endFade - startFade));
     }
     
-    setHeaderOpacity(newOpacity);
+    headerOpacityRef.current = newOpacity;
+    if (headerRef.current) {
+      headerRef.current.style.opacity = String(newOpacity);
+      headerRef.current.style.pointerEvents = newOpacity > 0.5 ? 'auto' : 'none';
+    }
   };
 
   const handlePlayLogic = () => {
@@ -54,10 +72,33 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
   const isCurrentContext = currentTrack?.playlistContext?.id === playlist.id;
   const isPlayingHere = isCurrentContext && isPlaying;
 
+  const handleNextAlbum = () => {
+      if (!onPlaylistSelect || isExiting) return;
+      setIsExiting(true);
+      // Kill the header immediately so it never shows on the next album
+      headerOpacityRef.current = 0;
+      if (headerRef.current) {
+        headerRef.current.style.opacity = '0';
+        headerRef.current.style.pointerEvents = 'none';
+      }
+      
+      // Let the exit animation play, then swap the album
+      setTimeout(() => {
+          // Scroll to top BEFORE swapping so the new album starts at 0
+          if (scrollContainerRef.current) {
+              scrollContainerRef.current.scrollTop = 0;
+          }
+          const currentIndex = playlists.findIndex(p => p.id === playlist.id);
+          const nextIndex = (currentIndex + 1) % playlists.length;
+          onPlaylistSelect(playlists[nextIndex]);
+          setIsExiting(false);
+      }, 500);
+  };
+
   const renderAlbumExtras = () => {
       if (!extraContent) return null;
       switch(extraContent.type) {
-          case 'timeline': return <UniTimeline data={extraContent} />;
+          case 'timeline': return <UniTimeline data={extraContent} onNext={handleNextAlbum} />;
           case 'gallery': return <GalleryCarousel data={extraContent} />;
           default: return null;
       }
@@ -66,20 +107,44 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
   return (
     <div className={`flex flex-col bg-[#121212] relative ${hideHeader ? 'min-h-full' : 'h-full overflow-hidden'}`}>
       
+      {/* Album transition animations */}
+      <style>{`
+        @keyframes album-exit {
+          0% { opacity: 1; transform: translateY(0); }
+          100% { opacity: 0; transform: translateY(-20px); }
+        }
+        @keyframes album-enter {
+          0% { opacity: 0; transform: translateY(20px); }
+          100% { opacity: 1; transform: translateY(0); }
+        }
+        .album-exit-active {
+          animation: album-exit 0.5s cubic-bezier(0.4, 0, 1, 1) forwards;
+          pointer-events: none;
+          will-change: opacity, transform;
+        }
+        .album-enter-active {
+          animation: album-enter 0.45s cubic-bezier(0, 0, 0.2, 1) forwards;
+          will-change: opacity, transform;
+        }
+      `}</style>
+
+      <div key={playlist.id} className={`flex-1 flex flex-col min-h-0 ${isExiting ? 'album-exit-active' : 'album-enter-active'}`}>
+      
       {/* --- 1. FIXED TOP HEADER --- */}
       {!hideHeader && (
           <div 
+            ref={headerRef}
             className={`absolute top-0 left-0 right-0 h-[64px] z-50 flex items-center px-6 gap-4 border-b border-[#ffffff1a] transition-opacity duration-200 ease-out pointer-events-none bg-gradient-to-r ${playlist.coverColor || 'from-[#121212] to-black'}`}
-            style={{ opacity: headerOpacity, pointerEvents: headerOpacity > 0.5 ? 'auto' : 'none' }}
+            style={{ opacity: 0 }}
           >
              <button 
                 onClick={handlePlayLogic} 
-                className={`w-12 h-12 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 transition shadow-md shrink-0 ${headerOpacity < 0.5 ? 'scale-50' : 'scale-100'}`}
+                className="w-12 h-12 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 transition shadow-md shrink-0"
                 style={{ transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
              >
                 {isPlayingHere ? <Pause size={22} fill="black" className="text-black" /> : <Play size={22} fill="black" className="ml-1 text-black" />}
              </button>
-             <h1 className="text-xl font-bold text-white truncate opacity-0 animate-fade-in" style={{ opacity: headerOpacity }}>
+             <h1 className="text-xl font-bold text-white truncate">
                  {playlist.title}
              </h1>
           </div>
@@ -232,6 +297,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
             </div>
         </div>
       </div>
+      </div>{/* end animation wrapper */}
     </div>
   );
 };
