@@ -39,7 +39,8 @@ const MainContent = ({ selectedPlaylist, onPlaylistSelect, onPlayTrack, currentT
             isPlaying={isPlaying} 
             onBack={() => onPlaylistSelect(null)}
             isShuffle={isShuffle}
-            onToggleShuffle={onToggleShuffle} 
+            onToggleShuffle={onToggleShuffle}
+            onPlaylistSelect={onPlaylistSelect}
         />
     );
   }
