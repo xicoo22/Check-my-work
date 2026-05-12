@@ -33,6 +33,7 @@ function App() {
   // --- PROGRESS BAR STATE ---
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.7);
   const audioRef = useRef(null);
 
   const resizingSide = useRef(null);
@@ -73,6 +74,12 @@ function App() {
           }
       }
   }, [isPlaying, currentTrack]);
+
+  useEffect(() => {
+      if (audioRef.current) {
+          audioRef.current.volume = volume;
+      }
+  }, [volume]);
 
   const handleTimeUpdate = () => { if (audioRef.current) setCurrentTime(audioRef.current.currentTime); };
   const handleLoadedMetadata = () => { if (audioRef.current) setDuration(audioRef.current.duration); };
@@ -177,7 +184,7 @@ function App() {
   };
 
   return (
-   <div className="h-screen bg-black text-white flex flex-col overflow-hidden font-sans select-none">
+   <div className="h-dvh bg-black text-white flex flex-col overflow-hidden font-sans select-none">
       
       {currentTrack && (
           <audio 
@@ -266,9 +273,9 @@ function App() {
         )}
       </div>
 
-      <Player 
-        currentTrack={currentTrack} 
-        isShuffle={isShuffle} 
+      <Player
+        currentTrack={currentTrack}
+        isShuffle={isShuffle}
         onToggleShuffle={() => setIsShuffle(!isShuffle)}
         isPlaying={isPlaying}
         onPlayPause={togglePlayPause}
@@ -277,6 +284,8 @@ function App() {
         currentTime={currentTime}
         duration={duration}
         onSeek={handleSeek}
+        volume={volume}
+        onVolumeChange={setVolume}
       />
     </div>
   );

@@ -6,16 +6,19 @@ const TopNav = ({ toggleRightSidebar, isRightSidebarOpen, onBack, onForward, can
       
       {/* Esquerda: Navegação (Agora funcional) */}
       <div className="flex items-center gap-2">
-        <button 
+        <button
             onClick={onBack}
             disabled={!canGoBack}
+            aria-label="Go back"
             className={`p-1 rounded-full transition ${canGoBack ? 'bg-black text-white cursor-pointer' : 'bg-black/50 text-gray-500 cursor-not-allowed'}`}
         >
           <ChevronLeft size={22} />
         </button>
-        <button 
+        <button
             onClick={onForward}
-            className="bg-black/50 p-1 rounded-full text-gray-500 cursor-not-allowed" // Forward ainda não implementado
+            disabled
+            aria-label="Go forward"
+            className="bg-black/50 p-1 rounded-full text-gray-500 cursor-not-allowed"
         >
           <ChevronRight size={22} />
         </button>
@@ -23,8 +26,9 @@ const TopNav = ({ toggleRightSidebar, isRightSidebarOpen, onBack, onForward, can
 
        {/* Centro: Home e Pesquisa */}
       <div className="flex items-center gap-2 flex-1 max-w-lg ml-4">
-         <button 
-            onClick={onBack} // Botão Home também volta ao início
+         <button
+            onClick={onBack}
+            aria-label="Home"
             className="bg-[#1f1f1f] p-2.5 rounded-full text-white hover:scale-105 transition"
         >
              <Home size={20} />
@@ -45,16 +49,18 @@ const TopNav = ({ toggleRightSidebar, isRightSidebarOpen, onBack, onForward, can
         <button className="text-gray-400 hover:text-white hover:scale-105 transition hidden lg:block text-sm font-bold hover:underline">
             Explorar Premium
         </button>
-        <button className="text-gray-400 hover:text-white hover:scale-105 transition">
+        <button aria-label="Notifications" className="text-gray-400 hover:text-white hover:scale-105 transition">
           <Bell size={20} />
         </button>
-        <button 
+        <button
             onClick={toggleRightSidebar}
+            aria-label={isRightSidebarOpen ? 'Close Friend Activity' : 'Open Friend Activity'}
+            aria-pressed={isRightSidebarOpen}
             className={`p-1 rounded-full transition hover:scale-105 ${isRightSidebarOpen ? 'text-green-500' : 'text-gray-400 hover:text-white'}`}
         >
           <Users size={20} />
         </button>
-         <button className="bg-[#1f1f1f] p-1 rounded-full hover:scale-105 transition">
+        <button aria-label="Profile" className="bg-[#1f1f1f] p-1 rounded-full hover:scale-105 transition">
             <User size={20} className="text-white p-0.5" />
         </button>
       </div>

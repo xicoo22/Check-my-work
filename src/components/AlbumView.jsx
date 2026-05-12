@@ -3,6 +3,7 @@ import { Clock, Play, Pause, ArrowLeft, ArrowDownCircle, MoreHorizontal, Search,
 
 import UniTimeline from './UniTimeline';
 import GalleryCarousel from './GalleryCarousel';
+import EqAnimation from './EqAnimation';
 
 import { playlists } from '../data';
 
@@ -137,8 +138,9 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
             className={`absolute top-0 left-0 right-0 h-[64px] z-50 flex items-center px-6 gap-4 border-b border-[#ffffff1a] transition-opacity duration-200 ease-out pointer-events-none bg-gradient-to-r ${playlist.coverColor || 'from-[#121212] to-black'}`}
             style={{ opacity: 0 }}
           >
-             <button 
-                onClick={handlePlayLogic} 
+             <button
+                onClick={handlePlayLogic}
+                aria-label={isPlayingHere ? 'Pause' : 'Play'}
                 className="w-12 h-12 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 transition shadow-md shrink-0"
                 style={{ transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
              >
@@ -199,8 +201,9 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
         {/* ACTION BAR */}
         <div className={`px-6 md:px-8 py-4 flex items-center justify-between relative z-30 ${hideHeader ? 'bg-[#121212]' : ''}`}>
             <div className="flex items-center gap-6">
-                <button 
+                <button
                     onClick={handlePlayLogic}
+                    aria-label={isPlayingHere ? 'Pause' : 'Play'}
                     className="w-14 h-14 bg-[#1ed760] rounded-full flex items-center justify-center hover:scale-105 hover:bg-[#1fdf64] transition shadow-md translate-y-0"
                 >
                     {isPlayingHere ? (
@@ -210,13 +213,16 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                     )}
                 </button>
                 <div className="flex items-center gap-5 text-[#b3b3b3]">
-                    <Shuffle 
-                        size={24} 
+                    <button
                         onClick={onToggleShuffle}
-                        className={`cursor-pointer transition hover:text-white ${isShuffle ? 'text-green-500 hover:text-green-400' : 'text-[#b3b3b3]'}`} 
-                    />
-                    <ArrowDownCircle size={24} className="hover:text-white cursor-pointer transition" />
-                    <MoreHorizontal size={32} className="hover:text-white cursor-pointer transition" />
+                        aria-label="Shuffle"
+                        aria-pressed={isShuffle}
+                        className={`cursor-pointer transition hover:text-white ${isShuffle ? 'text-green-500 hover:text-green-400' : 'text-[#b3b3b3]'}`}
+                    >
+                        <Shuffle size={24} />
+                    </button>
+                    <button aria-label="Download" className="hover:text-white cursor-pointer transition"><ArrowDownCircle size={24} /></button>
+                    <button aria-label="More options" className="hover:text-white cursor-pointer transition"><MoreHorizontal size={32} /></button>
                 </div>
             </div>
             <div className="hidden md:flex items-center gap-4 text-[#b3b3b3]">
@@ -252,7 +258,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                             >
                                 <div className="flex items-center justify-center w-full relative h-4 text-[#b3b3b3] font-medium text-base rounded-sm">
                                     <span className={`group-hover:opacity-0 ${isCurrent ? 'text-[#1ed760]' : ''}`}>
-                                        {isRowPlaying ? <img src="https://open.spotifycdn.com/cdn/images/equaliser-animated-green.f93a2ef4.gif" alt="playing" className="h-3.5" /> : index + 1}
+                                        {isRowPlaying ? <EqAnimation /> : index + 1}
                                     </span>
                                     
                                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100">

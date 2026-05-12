@@ -21,6 +21,7 @@ export const playlists = [
         id: 'uni',
         title: "University Labs",
         description: "The foundations of Computer Science.",
+        category: 'Engineering',
 
         // --- NOVOS CAMPOS ADICIONADOS ---
         vibe: "The Foundation • Academic Rigor",
@@ -29,7 +30,7 @@ export const playlists = [
         // -------------------------------
 
         coverColor: "from-blue-900 to-slate-900",
-        imageUrl: "https://cdn-images.dzcdn.net/images/cover/360dd6e6c37f0afe43d9d8621aff99f6/0x1900-000000-80-0-0.jpg",
+        imageUrl: "https://tecnico.ulisboa.pt/files/2018/03/template_fotos-18.jpg",
         icon: Terminal,
         type: "Album",
         tracks: [
@@ -162,6 +163,7 @@ export const playlists = [
         id: 'best',
         title: "BEST Lisbon",
         description: "Web Dev, Leadership & Soft Skills.",
+        category: 'Engineering',
 
         // --- NOVOS CAMPOS ADICIONADOS ---
         vibe: "The Legacy • Leadership",
@@ -170,7 +172,7 @@ export const playlists = [
         // -------------------------------
 
         coverColor: "from-emerald-900 to-green-900",
-        imageUrl: "https://i.scdn.co/image/ab67616d0000b273ca147e0b4e7823a9d2416562",
+        imageUrl: "https://bestlisbon-eu.org/images/moments/MW/aMW24-6572.webp",
         icon: Users,
         type: "Album",
         tracks: [
@@ -253,6 +255,7 @@ export const playlists = [
         id: 'outer',
         title: "Hands On",
         description: "Commercial Video & Editing.",
+        category: 'Video',
 
         // --- NOVOS CAMPOS ADICIONADOS ---
         vibe: "The Commercial Edit • Storytelling",
@@ -262,7 +265,7 @@ export const playlists = [
 
         coverColor: "from-red-900 to-orange-900",
 
-        imageUrl: "https://upload.wikimedia.org/wikipedia/en/5/54/Nirvana_mtv_unplugged_in_new_york.png",
+        imageUrl: "https://i.pinimg.com/1200x/98/79/ae/9879aeda3f03cfbbdcb9640593042388.jpg",
         icon: Video,
         type: "Album",
         tracks: [
@@ -319,6 +322,7 @@ export const playlists = [
         id: 'pov',
         title: "Point of View",
         description: "Photography Gallery.",
+        category: 'Design',
 
         // --- NOVOS CAMPOS ADICIONADOS ---
         vibe: "The Unplugged Session • Creativity",
@@ -327,7 +331,7 @@ export const playlists = [
         // -------------------------------
 
         coverColor: "from-pink-900 to-rose-900",
-        imageUrl: "https://upload.wikimedia.org/wikipedia/en/1/14/Inrainbowscover.png",
+        imageUrl: "https://i.pinimg.com/736x/92/2b/22/922b22759d6f4860d31cd3b0728ee55d.jpg",
         icon: Camera,
         type: "Album",
         tracks: []

@@ -7,7 +7,7 @@ const RightSidebar = ({ onClose }) => {
         <h2 className="text-white font-bold text-base">Friend Activity</h2>
         <div className="flex gap-2">
             {/* O X substitui o UserPlus e chama o onClose (passado pelo App.jsx) */}
-            <button onClick={onClose} className="text-[#b3b3b3] hover:text-white transition">
+            <button onClick={onClose} aria-label="Close Friend Activity" className="text-[#b3b3b3] hover:text-white transition">
                 <X size={20} />
             </button>
         </div>

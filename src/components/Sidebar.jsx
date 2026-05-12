@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { PanelLeftClose, PanelRightClose, Library, Plus, ArrowRight, Search, ListFilter, Play, Pause } from 'lucide-react';
+import EqAnimation from './EqAnimation';
 
 // --- 1. TOOLTIP COMPONENT ---
 const Tooltip = ({ text, subtext, author, rect, visible }) => {
@@ -116,9 +117,9 @@ const SidebarItem = ({ playlist, isCollapsed, isSelected, isPlayingThis, isConte
                 
                 {/* EQ ANIMATION (Playing + Expanded + Not Hovering Play Button) */}
                 {!isCollapsed && isPlayingThis && !showOverlay && (
-                     <div className="ml-auto text-[#1ed760]">
-                        <img src="https://open.spotifycdn.com/cdn/images/equaliser-animated-green.f93a2ef4.gif" className="h-4 w-4" alt="playing"/>
-                     </div>
+                    <div className="ml-auto">
+                        <EqAnimation />
+                    </div>
                 )}
             </div>
 

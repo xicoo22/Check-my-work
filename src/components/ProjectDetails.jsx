@@ -35,19 +35,13 @@ const ProjectDetails = ({ currentTrack, isFullScreen, onToggleFullScreen, onColl
         {/* LADO ESQUERDO: Botão Close + Título */}
         <div className="flex items-center flex-1 min-w-0 h-full overflow-hidden">
             
-            {/* O botão agora chama o handleSmartClose */}
-            <div className={`
-                flex items-center justify-start transition-all duration-300 ease-in-out overflow-hidden flex-shrink-0
-                w-0 opacity-0 group-hover:w-8 group-hover:opacity-100 
-            `}>
-                <button 
-                    onClick={handleSmartClose} 
-                    className="text-[#b3b3b3] hover:text-white transition-colors flex items-center justify-center"
-                    title="Close Panel"
-                >
-                    <PanelRightClose size={24} />
-                </button>
-            </div>
+            <button
+                onClick={handleSmartClose}
+                aria-label="Close panel"
+                className="text-[#b3b3b3] hover:text-white transition-colors flex items-center justify-center flex-shrink-0 mr-2"
+            >
+                <PanelRightClose size={24} />
+            </button>
 
             {/* TÍTULO */}
             <div className="flex items-center transition-colors group-hover:text-white whitespace-nowrap overflow-hidden">
@@ -59,13 +53,10 @@ const ProjectDetails = ({ currentTrack, isFullScreen, onToggleFullScreen, onColl
 
         {/* LADO DIREITO: Botão Fullscreen */}
         <div className="flex items-center gap-1 ml-auto pl-2">
-            <button 
-                onClick={onToggleFullScreen} 
-                className={`
-                    text-[#b3b3b3] hover:text-white transition-all duration-300 ease-in-out
-                    opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100
-                `}
-                title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+            <button
+                onClick={onToggleFullScreen}
+                aria-label={isFullScreen ? 'Exit full screen' : 'Full screen'}
+                className="text-[#b3b3b3] hover:text-white transition-colors"
             >
                 {/* A lógica do App.jsx já trata disto: 
                     Se clicar aqui quando isFullScreen=true, ele volta ao tamanho original (350px) */}

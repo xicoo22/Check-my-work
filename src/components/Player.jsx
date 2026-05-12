@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'; // Importar useRef
+import React, { useRef, useState } from 'react';
 import { Play, Pause, SkipBack, SkipForward, Repeat, Shuffle, Mic2, LayoutList, Laptop2, Volume2, Heart } from 'lucide-react';
 
 const formatTime = (seconds) => {
@@ -8,35 +8,50 @@ const formatTime = (seconds) => {
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
 };
 
-const Player = ({ 
-    currentTrack, 
-    isShuffle, 
-    onToggleShuffle, 
-    isPlaying, 
-    onPlayPause, 
-    onNext, 
+const Player = ({
+    currentTrack,
+    isShuffle,
+    onToggleShuffle,
+    isPlaying,
+    onPlayPause,
+    onNext,
     onPrev,
-    currentTime, // Recebe tempo atual
-    duration,    // Recebe duração total
-    onSeek       // Função para mudar o tempo
+    currentTime,
+    duration,
+    onSeek,
+    volume,
+    onVolumeChange,
 }) => {
-  
-  const progressBarRef = useRef(null);
 
-  // Calcula a largura da barra em %
+  const progressBarRef = useRef(null);
+  const isDragging = useRef(false);
+  const [isHoveringVolume, setIsHoveringVolume] = useState(false);
+
   const progressPercent = duration ? (currentTime / duration) * 100 : 0;
 
-  // Lógica para clicar na barra e mudar o tempo
-  const handleBarClick = (e) => {
-      if (!duration || !onSeek) return;
-      
+  const seekFromEvent = (e) => {
+      if (!progressBarRef.current || !duration) return;
       const rect = progressBarRef.current.getBoundingClientRect();
-      const clickX = e.clientX - rect.left; // Onde clicou dentro da barra
-      const width = rect.width;
-      const newTime = (clickX / width) * duration;
-      
-      onSeek(newTime);
+      const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+      onSeek((clickX / rect.width) * duration);
   };
+
+  const handleBarMouseDown = (e) => {
+      if (!duration || !onSeek) return;
+      isDragging.current = true;
+      seekFromEvent(e);
+
+      const onMouseMove = (e) => { if (isDragging.current) seekFromEvent(e); };
+      const onMouseUp = () => {
+          isDragging.current = false;
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+      };
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+  };
+
+  const volumeGradient = `linear-gradient(to right, ${isHoveringVolume ? '#1ed760' : '#b3b3b3'} ${(volume ?? 0.7) * 100}%, #4d4d4d ${(volume ?? 0.7) * 100}%)`;
 
   return (
     <div className="h-[90px] bg-black flex items-center justify-between px-4 z-50 select-none border-t border-[#282828]">
@@ -54,7 +69,7 @@ const Player = ({
                         {currentTrack.artist}
                     </div>
                 </div>
-                <button className="text-[#b3b3b3] hover:text-white ml-2 hidden lg:block transition">
+                <button aria-label="Like" className="text-[#b3b3b3] hover:text-white ml-2 hidden lg:block transition">
                    <Heart size={16} />
                 </button>
             </>
@@ -72,20 +87,22 @@ const Player = ({
       {/* 2. Centro: Controlos */}
       <div className="flex flex-col items-center max-w-[40%] w-full gap-2">
         <div className="flex items-center gap-6">
-          <button 
+          <button
             onClick={onToggleShuffle}
+            aria-label="Shuffle"
+            aria-pressed={isShuffle}
             className={`transition ${isShuffle ? 'text-green-500' : 'text-[#b3b3b3] hover:text-white'}`}
-            title="Shuffle"
           >
             <Shuffle size={16} />
           </button>
-          
-          <button onClick={onPrev} className="text-[#b3b3b3] hover:text-white transition hover:scale-105 active:scale-95">
+
+          <button onClick={onPrev} aria-label="Previous track" className="text-[#b3b3b3] hover:text-white transition hover:scale-105 active:scale-95">
             <SkipBack size={20} fill="currentColor" />
           </button>
-          
-          <button 
+
+          <button
             onClick={onPlayPause}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
             className="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:scale-105 transition active:scale-95"
           >
             {isPlaying ? (
@@ -94,55 +111,72 @@ const Player = ({
                 <Play size={16} fill="black" className="text-black ml-0.5" />
             )}
           </button>
-          
-          <button onClick={onNext} className="text-[#b3b3b3] hover:text-white transition hover:scale-105 active:scale-95">
+
+          <button onClick={onNext} aria-label="Next track" className="text-[#b3b3b3] hover:text-white transition hover:scale-105 active:scale-95">
             <SkipForward size={20} fill="currentColor" />
           </button>
-          
-          <button className="text-[#b3b3b3] hover:text-white transition">
+
+          <button aria-label="Repeat" className="text-[#b3b3b3] hover:text-white transition">
             <Repeat size={16} />
           </button>
         </div>
         
-        {/* BARRA DE PROGRESSO FUNCIONAL */}
-        <div className="w-full flex items-center gap-2 text-xs text-[#b3b3b3] font-mono">
-            {/* Tempo Atual */}
+        {/* PROGRESS BAR */}
+        <div className="w-full flex items-center gap-2 text-xs text-[#b3b3b3] tabular-nums">
             <span className="min-w-[40px] text-right">{formatTime(currentTime)}</span>
-            
-            {/* Barra Interativa */}
-            <div 
+
+            <div
                 ref={progressBarRef}
-                onClick={handleBarClick}
-                className="h-1 flex-1 bg-[#4d4d4d] rounded-full group cursor-pointer relative py-2 bg-clip-content" 
-                // py-2 aumenta a área clicável sem aumentar a barra visualmente
+                onMouseDown={handleBarMouseDown}
+                role="slider"
+                aria-label="Seek"
+                aria-valuemin={0}
+                aria-valuemax={Math.floor(duration) || 0}
+                aria-valuenow={Math.floor(currentTime)}
+                aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight') onSeek(Math.min(currentTime + 5, duration));
+                    if (e.key === 'ArrowLeft') onSeek(Math.max(currentTime - 5, 0));
+                }}
+                className="h-1 flex-1 bg-[#4d4d4d] rounded-full group cursor-pointer relative py-2 bg-clip-content"
             >
-                {/* Fundo da Barra (Cinza escuro) - A classe bg-clip-content acima trata disto, ou usamos um div interno */}
-                
-                {/* Progresso (Branco / Verde) */}
-                <div 
-                    style={{ width: `${progressPercent}%` }} 
+                <div
+                    style={{ width: `${progressPercent}%` }}
                     className="h-full bg-white group-hover:bg-green-500 rounded-full relative top-0"
                 >
-                    {/* Bolinha (Thumb) */}
                     <div className="hidden group-hover:block absolute right-0 -top-1 w-3 h-3 bg-white rounded-full shadow border border-black/10 transform translate-x-1/2"></div>
                 </div>
             </div>
 
-            {/* Duração Total */}
             <span className="min-w-[40px]">{formatTime(duration)}</span>
         </div>
       </div>
 
-      {/* 3. Lado Direito */}
+      {/* 3. Right side */}
       <div className="flex items-center justify-end gap-3 w-[30%] text-[#b3b3b3]">
-        <Mic2 size={16} className="hover:text-white cursor-pointer" />
-        <LayoutList size={16} className="hover:text-white cursor-pointer" />
-        <Laptop2 size={16} className="hover:text-white cursor-pointer" />
-        <div className="flex items-center gap-2 w-24 group">
-            <Volume2 size={16} className="hover:text-white cursor-pointer" />
-            <div className="h-1 flex-1 bg-[#4d4d4d] rounded-full overflow-hidden">
-                <div className="h-full w-2/3 bg-[#b3b3b3] group-hover:bg-green-500 rounded-full"></div>
-            </div>
+        <button aria-label="Lyrics" className="hover:text-white transition"><Mic2 size={16} /></button>
+        <button aria-label="Queue" className="hover:text-white transition"><LayoutList size={16} /></button>
+        <button aria-label="Connect to a device" className="hover:text-white transition"><Laptop2 size={16} /></button>
+        <div
+          className="flex items-center gap-2 w-28"
+          onMouseEnter={() => setIsHoveringVolume(true)}
+          onMouseLeave={() => setIsHoveringVolume(false)}
+        >
+            <button aria-label="Volume" className="hover:text-white transition shrink-0">
+              <Volume2 size={16} />
+            </button>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volume ?? 0.7}
+              onChange={(e) => onVolumeChange(Number(e.target.value))}
+              aria-label="Volume"
+              className="volume-slider flex-1"
+              style={{ background: volumeGradient }}
+            />
         </div>
       </div>
       

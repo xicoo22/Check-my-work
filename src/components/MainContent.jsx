@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import AlbumView from './AlbumView';
 import { playlists, tourDates, stories } from '../data';
-import { Play, Pause, CheckCircle2 } from 'lucide-react'; 
+import { Play, Pause, CheckCircle2 } from 'lucide-react';
 
 // --- HELPER FUNCTION ---
 const getRandomTrack = (tracks) => {
@@ -10,8 +11,8 @@ const getRandomTrack = (tracks) => {
 };
 
 const HeroSection = () => (
-  <div className="relative w-full h-[280px] bg-gray-800 rounded-lg overflow-hidden mb-6 group shrink-0">
-       <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center transition duration-700 group-hover:scale-105"></div>
+  <div className="relative w-full h-[380px] bg-gray-800 rounded-lg overflow-hidden mb-6 group shrink-0">
+       <div className="absolute inset-0 bg-[url('https://i.pinimg.com/1200x/80/e2/55/80e25548c12db7fe8389da7b8f77ae01.jpg')] bg-cover bg-center transition duration-700 group-hover:scale-105"></div>
        <div className="absolute inset-0 bg-black/40"></div>
        <div className="relative z-10 h-full flex flex-col justify-end p-6 pb-6">
            <div className="flex items-center gap-1.5 mb-2">
@@ -28,8 +29,11 @@ const HeroSection = () => (
   </div>
 );
 
+const FILTERS = ['All', 'Engineering', 'Video', 'Design'];
+
 const MainContent = ({ selectedPlaylist, onPlaylistSelect, onPlayTrack, currentTrack, isPlaying, isShuffle, onToggleShuffle }) => {
-  
+  const [activeFilter, setActiveFilter] = useState('All');
+
   if (selectedPlaylist) {
     return (
         <AlbumView 
@@ -73,16 +77,23 @@ const MainContent = ({ selectedPlaylist, onPlaylistSelect, onPlayTrack, currentT
     <div className="h-full overflow-y-auto no-scrollbar bg-[#121212] relative rounded-lg">
         <div className="px-6 py-6 pb-24 bg-[#121212]">
             <HeroSection />
-            <div className="flex gap-2 mb-8 overflow-x-auto no-scrollbar">
-                {['All', 'Engineering', 'Video', 'Design'].map(tag => (
-                   <button key={tag} className={`px-4 py-1.5 rounded-full text-sm font-bold transition shrink-0 ${tag === 'All' ? 'bg-white text-black hover:bg-gray-200' : 'bg-[#2a2a2a] text-white hover:bg-[#3a3a3a]'}`}>{tag}</button>
+            <div className="flex gap-2 mb-8 overflow-x-auto no-scrollbar" role="group" aria-label="Filter by category">
+                {FILTERS.map(tag => (
+                   <button
+                     key={tag}
+                     onClick={() => setActiveFilter(tag)}
+                     aria-pressed={activeFilter === tag}
+                     className={`px-4 py-1.5 rounded-full text-sm font-bold transition shrink-0 ${activeFilter === tag ? 'bg-white text-black hover:bg-gray-200' : 'bg-[#2a2a2a] text-white hover:bg-[#3a3a3a]'}`}
+                   >
+                     {tag}
+                   </button>
                 ))}
             </div>
 
             <div id="popular-section" className="mb-10">
                 <h2 className="text-xl font-bold text-white mb-4 tracking-tight hover:underline cursor-pointer">Popular Releases</h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-                    {playlists.map(album => {
+                    {playlists.filter(album => activeFilter === 'All' || album.category === activeFilter).map(album => {
                         // Check if Pause should show on this card
                         const isPlayingThis = isPlaying && currentTrack?.playlistContext?.id === album.id;
 
