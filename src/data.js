@@ -247,9 +247,9 @@ export const playlists = [
             heroImage: 'https://i.pinimg.com/1200x/fd/82/23/fd8223fc6a40975fa911cd0512964499.jpg',
             stats: [
                 { value: 'Sep 23', label: 'Joined the family' },
-                { value: '4',      label: 'Roles held' },
-                { value: '2',      label: 'Countries visited' },
-                { value: '10+',    label: 'Events together' },
+                { value: '4', label: 'Roles held' },
+                { value: '2', label: 'Countries visited' },
+                { value: '10+', label: 'Events together' },
             ],
             chapters: [
                 {
@@ -400,7 +400,7 @@ export const playlists = [
         tags: ["Sony Alpha", "Lightroom", "Composition"],
         // -------------------------------
 
-        coverColor: "from-pink-900 to-rose-900",
+        coverColor: "from-stone-600 to-neutral-900",
         imageUrl: "https://i.pinimg.com/736x/92/2b/22/922b22759d6f4860d31cd3b0728ee55d.jpg",
         icon: Camera,
         type: "Album",
@@ -442,15 +442,15 @@ export const playlists = [
                     location: 'East Coast to West Coast',
                     intro: 'Frames from across the States.',
                     photos: [
-                        { id: 'usa-1', url: '/imgs/USA/DSC05916 Large.jpeg', caption: 'USA, 01', size: 'feature' },
-                        { id: 'usa-2', url: '/imgs/USA/DSC06002 Large.jpeg', caption: 'USA, 02', size: 'half' },
-                        { id: 'usa-3', url: '/imgs/USA/DSC06269 Large.jpeg', caption: 'USA, 03', size: 'half' },
-                        { id: 'usa-4', url: '/imgs/USA/DSC06428 Large.jpeg', caption: 'USA, 04', size: 'wide' },
-                        { id: 'usa-5', url: '/imgs/USA/DSC06444 Large.jpeg', caption: 'USA, 05', size: 'tall' },
-                        { id: 'usa-6', url: '/imgs/USA/DSC06800 Large.jpeg', caption: 'USA, 06', size: 'half' },
-                        { id: 'usa-7', url: '/imgs/USA/DSC06814 Large.jpeg', caption: 'USA, 07', size: 'half' },
-                        { id: 'usa-8', url: '/imgs/USA/DSC06939 Large.jpeg', caption: 'USA, 08', size: 'wide' },
-                        { id: 'usa-9', url: '/imgs/USA/DSC07086 Large.jpeg', caption: 'USA, 09', size: 'tall' },
+                        { id: 'usa-1', url: '/imgs/USA/DSC05916 Large.jpeg', caption: 'USA, 01', size: 'feature', thought: 'first light, brooklyn', align: 'bl' },
+                        { id: 'usa-2', url: '/imgs/USA/DSC06002 Large.jpeg', caption: 'USA, 02', size: 'half', thought: 'midtown, all noise', align: 'bl' },
+                        { id: 'usa-3', url: '/imgs/USA/DSC06269 Large.jpeg', caption: 'USA, 03', size: 'half', thought: 'between coasts', align: 'tr' },
+                        { id: 'usa-4', url: '/imgs/USA/DSC06428 Large.jpeg', caption: 'USA, 04', size: 'wide', thought: 'fog day', align: 'tr' },
+                        { id: 'usa-5', url: '/imgs/USA/DSC06444 Large.jpeg', caption: 'USA, 05', size: 'tall', thought: 'neon dreams', align: 'br' },
+                        { id: 'usa-6', url: '/imgs/USA/DSC06800 Large.jpeg', caption: 'USA, 06', size: 'half', thought: 'open road, no plan', align: 'tl' },
+                        { id: 'usa-7', url: '/imgs/USA/DSC06814 Large.jpeg', caption: 'USA, 07', size: 'half', thought: 'scale that doesn\'t fit', align: 'br' },
+                        { id: 'usa-8', url: '/imgs/USA/DSC06939 Large.jpeg', caption: 'USA, 08', size: 'wide', thought: 'blink, it\'s gone', align: 'tr' },
+                        { id: 'usa-9', url: '/imgs/USA/DSC07086 Large.jpeg', caption: 'USA, 09', size: 'tall', thought: 'last frame home', align: 'bl' },
                     ],
                 },
                 {
