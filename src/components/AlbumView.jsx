@@ -3,6 +3,7 @@ import { Clock, Play, Pause, ArrowLeft, ArrowDownCircle, MoreHorizontal, Search,
 
 import UniTimeline from './UniTimeline';
 import GalleryCarousel from './GalleryCarousel';
+import BESTTimeline from './BESTTimeline';
 import EqAnimation from './EqAnimation';
 
 import { playlists } from '../data';
@@ -100,6 +101,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
       if (!extraContent) return null;
       switch(extraContent.type) {
           case 'timeline': return <UniTimeline data={extraContent} onNext={handleNextAlbum} />;
+          case 'best-timeline': return <BESTTimeline data={extraContent} />;
           case 'gallery': return <GalleryCarousel data={extraContent} />;
           default: return null;
       }
@@ -186,7 +188,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
 
                 <div className="flex flex-col gap-2 w-full text-white">
                     <span className="text-xs font-bold uppercase tracking-normal">Public Playlist</span>
-                    <h1 className="text-4xl md:text-8xl font-black tracking-tighter mb-2 md:mb-4 mt-2 leading-none">{playlist.title || playlist.name}</h1>
+                    <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-2 md:mb-4 mt-2 leading-none">{playlist.title || playlist.name}</h1>
                     <p className="text-[#ffffffb3] font-medium text-sm mb-2 line-clamp-2">{playlist.description}</p>
                     <div className="flex items-center gap-1 text-sm font-medium">
                         <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-black font-bold mr-1">F</div>

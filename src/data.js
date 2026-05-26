@@ -240,15 +240,85 @@ export const playlists = [
                 }
             }
         ], extraContent: {
-            type: 'gallery',
-            title: 'Gallery from the Road',
-            images: [
-                { id: 1, url: 'https://picsum.photos/seed/best1/400/300', caption: 'General Assembly' },
-                { id: 2, url: 'https://picsum.photos/seed/best2/400/300', caption: 'Hackathon 2023' },
-                { id: 3, url: 'https://picsum.photos/seed/best3/400/300', caption: 'Summer Course' },
-                { id: 4, url: 'https://picsum.photos/seed/best4/400/300', caption: 'Team Building' },
-                { id: 5, url: 'https://picsum.photos/seed/best5/400/300', caption: 'Regional Meeting' }
-            ]
+            type: 'best-timeline',
+            org: 'BEST Lisbon',
+            period: 'Sep 2023 — Present',
+            location: 'Lisbon, Portugal',
+            heroImage: 'https://i.pinimg.com/1200x/fd/82/23/fd8223fc6a40975fa911cd0512964499.jpg',
+            stats: [
+                { value: 'Sep 23', label: 'Joined the family' },
+                { value: '4',      label: 'Roles held' },
+                { value: '2',      label: 'Countries visited' },
+                { value: '10+',    label: 'Events together' },
+            ],
+            chapters: [
+                {
+                    number: '01',
+                    year: 'Sep 2023',
+                    role: 'Member',
+                    title: 'Joined the Family',
+                    desc: "Walked into BEST Lisbon for the first time and immediately felt at home. Got stuck in from day one — learning, helping, meeting people from all over Europe. BEST has a way of pulling you in.",
+                    impact: 'Day one',
+                    skills: ['Community', 'Teamwork', 'Learning'],
+                    upcoming: false,
+                    wordImgs: ['https://i.pinimg.com/1200x/56/3d/8d/563d8d2ef6f1aa5772067dd1a0b6e809.jpg'],
+                },
+                {
+                    number: '02',
+                    year: '2024',
+                    role: 'Web Developer',
+                    title: 'Built the BEST Course Platform',
+                    desc: "Took ownership of building the BEST Course website — designed it, coded it, shipped it. A clean platform for participants across Europe to discover our events and sign up.",
+                    impact: 'Course site shipped',
+                    skills: ['React', 'Tailwind CSS', 'Node.js', 'Git'],
+                    upcoming: false,
+                    wordImgs: [
+                        'https://i.pinimg.com/1200x/4d/14/83/4d1483e2fef6837bdc81a992b3a43974.jpg',
+                        'https://i.pinimg.com/736x/82/48/f8/8248f889d06c200c1ea0937a3fa5c4b9.jpg',
+                    ],
+                },
+                {
+                    number: '03',
+                    year: 'Sep 2025',
+                    role: 'IT Coordinator',
+                    title: 'Led the Tech Side',
+                    desc: "Stepped up to lead the IT team — five developers, 10+ events, and a whole lot of logistics. Kept the tech running smoothly so everyone else could focus on what BEST does best: bringing people together.",
+                    impact: 'Led team of 5',
+                    skills: ['Leadership', 'Agile', 'Mentoring', 'Event Tech'],
+                    upcoming: false,
+                    wordImgs: [
+                        'https://i.pinimg.com/1200x/fd/82/23/fd8223fc6a40975fa911cd0512964499.jpg',
+                        'https://i.pinimg.com/1200x/56/3d/8d/563d8d2ef6f1aa5772067dd1a0b6e809.jpg',
+                    ],
+                },
+                {
+                    number: '04',
+                    year: '2026',
+                    role: 'President',
+                    title: 'Taking the Lead',
+                    desc: "The next chapter. As President of BEST Lisbon the goal is to carry forward what this incredible community has built — and push it further. More events, more people, more impact.",
+                    impact: 'Incoming',
+                    skills: ['Strategy', 'Vision', 'People', 'Community'],
+                    upcoming: true,
+                    wordImgs: ['https://i.pinimg.com/1200x/4d/14/83/4d1483e2fef6837bdc81a992b3a43974.jpg'],
+                },
+            ],
+            travels: [
+                {
+                    city: 'Prague',
+                    country: 'Czech Republic',
+                    event: 'BEST Course',
+                    year: '2024',
+                    desc: "A week of engineering challenges, new ideas, and friends from across Europe. The kind of trip that reminds you why BEST exists.",
+                },
+                {
+                    city: 'Brașov',
+                    country: 'Romania',
+                    event: 'BEST Course',
+                    year: '2024',
+                    desc: "Mountains, late nights, and brilliant people. Every BEST Course feels like home — just in a different city.",
+                },
+            ],
         }
     },
     {

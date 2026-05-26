@@ -1,7 +1,93 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import AlbumView from './AlbumView';
 import { playlists, tourDates, stories } from '../data';
-import { Play, Pause, CheckCircle2 } from 'lucide-react';
+import { Play, Pause, CheckCircle2, X, Linkedin, Instagram, Mail, ChevronRight } from 'lucide-react';
+
+const SOCIALS = [
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    handle: 'Francisco Teles Andrade',
+    href: 'https://www.linkedin.com/in/francisco-teles-andrade-03bbb73a9/',
+    icon: Linkedin,
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    handle: '@xico_andrades',
+    href: 'https://www.instagram.com/xico_andrades/?utm_source=ig_web_button_share_sheet',
+    icon: Instagram,
+  },
+  {
+    id: 'email',
+    label: 'Email',
+    handle: 'franciscotelesandrade@gmail.com',
+    href: 'mailto:franciscotelesandrade@gmail.com',
+    icon: Mail,
+  },
+];
+
+const SocialsModal = ({ onClose, isExiting }) => createPortal(
+  <div
+    className="fixed inset-0 z-[200] flex items-center justify-center"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Connect with Francisco Andrade"
+    onClick={onClose}
+  >
+    {/* Backdrop */}
+    <div className={`absolute inset-0 bg-black/65 backdrop-blur-sm ${isExiting ? 'modal-backdrop-out' : 'modal-backdrop-in'}`} />
+
+    {/* Panel */}
+    <div
+      className={`relative z-10 bg-[#181818] rounded-xl w-[320px] shadow-2xl overflow-hidden ${isExiting ? 'modal-panel-out' : 'modal-panel-in'}`}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 pt-5 pb-4">
+        <div>
+          <p className="text-[10px] font-bold tracking-widest text-[#6a6a6a] uppercase mb-0.5">Connect with me</p>
+          <h2 className="text-white font-bold text-base leading-tight">Francisco Andrade</h2>
+        </div>
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="text-[#6a6a6a] hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/8"
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px bg-[#ffffff0f] mx-0" />
+
+      {/* Social links */}
+      <div className="flex flex-col py-2">
+        {SOCIALS.map(({ id, label, handle, href, icon: Icon }) => (
+          <a
+            key={id}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-4 px-5 py-3.5 hover:bg-[#242424] transition-colors duration-150 group border-l-2 border-transparent hover:border-[#1ed760]"
+          >
+            <Icon size={18} className="text-[#6a6a6a] group-hover:text-white transition-colors shrink-0" />
+            <div className="flex-1 min-w-0">
+              <span className="text-white font-medium text-sm block">{label}</span>
+              <span className="text-[#6a6a6a] text-xs truncate block">{handle}</span>
+            </div>
+            <ChevronRight size={14} className="text-[#3a3a3a] group-hover:text-[#6a6a6a] transition-colors shrink-0" />
+          </a>
+        ))}
+      </div>
+
+      {/* Bottom padding */}
+      <div className="h-2" />
+    </div>
+  </div>,
+  document.body
+);
 
 // --- HELPER FUNCTION ---
 const getRandomTrack = (tracks) => {
@@ -10,7 +96,7 @@ const getRandomTrack = (tracks) => {
   return tracks[randomIndex];
 };
 
-const HeroSection = () => (
+const HeroSection = ({ onFollowClick }) => (
   <div className="relative w-full h-[380px] bg-gray-800 rounded-lg overflow-hidden mb-6 group shrink-0">
        <div className="absolute inset-0 bg-[url('https://i.pinimg.com/1200x/80/e2/55/80e25548c12db7fe8389da7b8f77ae01.jpg')] bg-cover bg-center transition duration-700 group-hover:scale-105"></div>
        <div className="absolute inset-0 bg-black/40"></div>
@@ -23,7 +109,7 @@ const HeroSection = () => (
            <p className="text-gray-100 font-medium text-sm md:text-base mb-6 max-w-2xl drop-shadow-lg opacity-90">Creating logic with code and emotion with video. Currently coordinating IT at BEST Lisbon.</p>
            <div className="flex items-center gap-3">
                <button onClick={() => document.getElementById('popular-section')?.scrollIntoView({ behavior: 'smooth' })} className="flex items-center gap-2 px-6 py-3 bg-green-500 rounded-full font-bold text-black text-sm hover:scale-105 transition shadow-lg hover:bg-green-400 uppercase tracking-widest"><Play size={18} fill="black" /> Play Showreel</button>
-               <button className="px-6 py-3 rounded-full border border-white/30 text-white font-bold text-sm hover:border-white hover:bg-white/10 transition uppercase tracking-widest backdrop-blur-sm">Follow</button>
+               <button onClick={onFollowClick} className="px-6 py-3 rounded-full border border-white/30 text-white font-bold text-sm hover:border-white hover:bg-white/10 transition uppercase tracking-widest backdrop-blur-sm">Follow</button>
            </div>
        </div>
   </div>
@@ -33,6 +119,14 @@ const FILTERS = ['All', 'Engineering', 'Video', 'Design'];
 
 const MainContent = ({ selectedPlaylist, onPlaylistSelect, onPlayTrack, currentTrack, isPlaying, isShuffle, onToggleShuffle }) => {
   const [activeFilter, setActiveFilter] = useState('All');
+  const [showSocials, setShowSocials] = useState(false);
+  const [socialsExiting, setSocialsExiting] = useState(false);
+
+  const openSocials = () => { setSocialsExiting(false); setShowSocials(true); };
+  const closeSocials = () => {
+    setSocialsExiting(true);
+    setTimeout(() => { setShowSocials(false); setSocialsExiting(false); }, 160);
+  };
 
   if (selectedPlaylist) {
     return (
@@ -75,8 +169,9 @@ const MainContent = ({ selectedPlaylist, onPlaylistSelect, onPlayTrack, currentT
 
   return (
     <div className="h-full overflow-y-auto no-scrollbar bg-[#121212] relative rounded-lg">
+        {showSocials && <SocialsModal onClose={closeSocials} isExiting={socialsExiting} />}
         <div className="px-6 py-6 pb-24 bg-[#121212]">
-            <HeroSection />
+            <HeroSection onFollowClick={openSocials} />
             <div className="flex gap-2 mb-8 overflow-x-auto no-scrollbar" role="group" aria-label="Filter by category">
                 {FILTERS.map(tag => (
                    <button
