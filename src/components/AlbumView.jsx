@@ -14,6 +14,29 @@ const getRandomTrack = (tracks) => {
     return tracks[Math.floor(Math.random() * tracks.length)];
 };
 
+// Title size derived from character count.
+const sizeForLength = (len) => {
+    if (len <= 6)  return 136;
+    if (len <= 9)  return 112;
+    if (len <= 12) return 96;
+    if (len <= 16) return 80;
+    if (len <= 20) return 64;
+    return 56;
+};
+
+const FitTitle = ({ children, className = '' }) => {
+    const text = typeof children === 'string' ? children : String(children ?? '');
+    const size = sizeForLength(text.length);
+    return (
+        <h1
+            className={className}
+            style={{ fontSize: size + 'px', whiteSpace: 'nowrap', lineHeight: 0.95 }}
+        >
+            {children}
+        </h1>
+    );
+};
+
 const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isShuffle, onToggleShuffle, hideHeader = false, onPlaylistSelect }) => {
   const [isExiting, setIsExiting] = useState(false);
   const scrollContainerRef = useRef(null);
@@ -180,9 +203,12 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
         className={`flex-1 relative z-10 ${hideHeader ? '' : 'overflow-y-auto no-scrollbar'}`}
       >
         
-        {/* BACKGROUND GRADIENT */}
+        {/* BACKGROUND GRADIENT — Spotify-style: color blob fading into dark */}
         {!hideHeader && (
-            <div className={`absolute top-0 left-0 w-full h-[400px] bg-gradient-to-b ${playlist.coverColor || 'from-gray-700'} to-[#121212] opacity-80 pointer-events-none -z-10`}></div>
+            <>
+                <div className={`absolute top-0 left-0 w-full h-[420px] bg-gradient-to-b ${playlist.coverColor || 'from-gray-700'} to-transparent pointer-events-none -z-10`}></div>
+                <div className="absolute top-[280px] left-0 w-full h-[420px] bg-gradient-to-b from-transparent to-[#121212] pointer-events-none -z-10"></div>
+            </>
         )}
 
         {/* HERO SECTION */}
@@ -205,10 +231,12 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                     )}
                 </div>
 
-                <div className="flex flex-col gap-2 w-full text-white">
-                    <span className="text-xs font-bold uppercase tracking-normal">Public Playlist</span>
-                    <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-2 md:mb-4 mt-2 leading-none">{playlist.title || playlist.name}</h1>
-                    <p className="text-[#ffffffb3] font-medium text-sm mb-2 line-clamp-2">{playlist.description}</p>
+                <div className="flex flex-col gap-2 w-full min-w-0 overflow-hidden text-white">
+                    <span className="text-sm font-normal text-white">Public Playlist</span>
+                    <FitTitle className="font-black tracking-tight text-white">
+                        {playlist.title || playlist.name}
+                    </FitTitle>
+                    <p className="text-[#ffffffb3] font-normal text-xs line-clamp-2">{playlist.description}</p>
                     <div className="flex items-center gap-1 text-sm font-medium">
                         <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-black font-bold mr-1">F</div>
                         <span className="font-bold hover:underline cursor-pointer">Made for FAndrade</span>
