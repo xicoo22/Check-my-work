@@ -4,6 +4,7 @@ import { Clock, Play, Pause, ArrowLeft, ArrowDownCircle, MoreHorizontal, Search,
 import UniTimeline from './UniTimeline';
 import GalleryCarousel from './GalleryCarousel';
 import BESTTimeline from './BESTTimeline';
+import EditorialGallery from './EditorialGallery';
 import EqAnimation from './EqAnimation';
 
 import { playlists } from '../data';
@@ -50,6 +51,23 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
     if (headerRef.current) {
       headerRef.current.style.opacity = String(newOpacity);
       headerRef.current.style.pointerEvents = newOpacity > 0.5 ? 'auto' : 'none';
+    }
+  };
+
+  const isEditorialGallery = extraContent?.type === 'editorial-gallery';
+
+  const handleTrackClick = (track) => {
+    onPlayTrack(track, playlist);
+    if (isEditorialGallery) {
+      const scrollToSeries = () => {
+        const container = scrollContainerRef.current;
+        const el = container?.querySelector(`#series-${track.id}`);
+        if (el && container) {
+          const offsetTop = el.offsetTop - 100;
+          container.scrollTo({ top: offsetTop, behavior: 'smooth' });
+        }
+      };
+      requestAnimationFrame(() => requestAnimationFrame(scrollToSeries));
     }
   };
 
@@ -103,6 +121,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
           case 'timeline': return <UniTimeline data={extraContent} onNext={handleNextAlbum} />;
           case 'best-timeline': return <BESTTimeline data={extraContent} />;
           case 'gallery': return <GalleryCarousel data={extraContent} />;
+          case 'editorial-gallery': return <EditorialGallery data={extraContent} />;
           default: return null;
       }
   }
@@ -194,7 +213,11 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                         <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-black font-bold mr-1">F</div>
                         <span className="font-bold hover:underline cursor-pointer">Made for FAndrade</span>
                         <span className="text-[#ffffffb3]">•</span>
-                        <span className="text-[#ffffffb3]">{tracks.length} projects, 2021-2024</span>
+                        <span className="text-[#ffffffb3]">
+                            {extraContent?.type === 'editorial-gallery'
+                                ? `${extraContent.series?.reduce((a, s) => a + s.photos.length, 0) || 0} frames, ${extraContent.series?.length || 0} series`
+                                : `${tracks.length} projects, 2021-2024`}
+                        </span>
                     </div>
                 </div>
             </div>
@@ -239,6 +262,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
         <div className="px-4 md:px-8 pb-12 bg-[#121212]">
             
             {/* === TRACKLIST WRAPPER === */}
+            {tracks.length > 0 && (
             <div className="relative mb-8">
                 <div className={`grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_4fr_3fr_minmax(60px,auto)] gap-4 text-[#b3b3b3] text-sm border-b border-[#ffffff1a] py-2 mb-4 px-4 sticky ${hideHeader ? 'top-[88px]' : 'top-[64px]'} bg-[#121212] z-40 group shadow-sm`}>
                     <span className="text-center text-base">#</span>
@@ -255,7 +279,7 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                         return (
                             <div 
                                 key={track.id} 
-                                onClick={() => onPlayTrack(track, playlist)} 
+                                onClick={() => handleTrackClick(track)}
                                 className={`group grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_4fr_3fr_minmax(60px,auto)] gap-4 items-center py-2 px-4 rounded-md hover:bg-[#ffffff1a] transition cursor-pointer`}
                             >
                                 <div className="flex items-center justify-center w-full relative h-4 text-[#b3b3b3] font-medium text-base rounded-sm">
@@ -286,8 +310,9 @@ const AlbumView = ({ playlist, onPlayTrack, currentTrack, isPlaying, onBack, isS
                         );
                     })}
                 </div>
-            </div> 
-            
+            </div>
+            )}
+
             {/* === CUSTOM EXTRAS (Centered & Constrained) === */}
             {/* This div applies the full-width border first */}
             <div className="border-t border-[#ffffff1a] pt-8 mt-8">
